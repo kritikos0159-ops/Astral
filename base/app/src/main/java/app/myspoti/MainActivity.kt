@@ -179,6 +179,7 @@ class MainActivity : AppCompatActivity() {
                             LookPref.look == Look.SQUARED && !tv -> SquarePlaybackSetup(
                                 spotifySignIn = { startSpotifySetup() },
                                 musicAccount = { choosingAccount = true },
+                                onCookie = { showingCookie = true },
                                 back = { choosingLook = true },
                             )
                             showingCookie -> com.music.spotui.ui.screens.CookieSignInScreen(

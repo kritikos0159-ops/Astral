@@ -90,6 +90,7 @@ internal fun FirstLookScreen(onChoose: (Look) -> Unit) {
 internal fun SquarePlaybackSetup(
     spotifySignIn: () -> Unit,
     musicAccount: () -> Unit,
+    onCookie: () -> Unit,
     back: () -> Unit,
 ) {
     var receiver by rememberSaveable { mutableStateOf<SpotifyReceiver?>(null) }
@@ -118,6 +119,7 @@ internal fun SquarePlaybackSetup(
             Button(onClick = { if (receiver == null) musicAccount() else showGuide = true }) {
                 Text(stringResource(R.string.setup_continue))
             }
+            TextButton(onClick = onCookie) { Text("Sign in with cookie") }
             TextButton(onClick = back) { Text(stringResource(R.string.first_look_title)) }
         }
         if (showGuide) receiver?.let { option ->
