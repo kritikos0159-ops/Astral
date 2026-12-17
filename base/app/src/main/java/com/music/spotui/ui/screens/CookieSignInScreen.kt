@@ -19,19 +19,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.myspoti.host.android.MyspotiRuntime
 
 /**
  * Sign in by pasting the sp_dc cookie from a browser.
- * The cookie is written into the same WebView the player uses, then the player is loaded.
+ * After setting the cookie the player is loaded.
  */
 @Composable
-fun CookieSignInScreen(onDone: (String) -> Unit, onBack: () -> Unit) {
+fun CookieSignInScreen(onDone: () -> Unit, onBack: () -> Unit) {
     var cookie by remember { mutableStateOf("") }
     Column(Modifier.padding(24.dp)) {
         Text("Sign in with cookie", color = Color.White, fontSize = 24.sp)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Paste your sp_dc cookie from open.spotify.com (DevTools → Application → Cookies). The Spotify WebView then loads signed in.",
+            "Paste your sp_dc cookie from open.spotify.com (DevTools → Application → Cookies).",
             color = Color.White.copy(alpha = 0.7f),
             fontSize = 14.sp,
         )
@@ -51,11 +52,13 @@ fun CookieSignInScreen(onDone: (String) -> Unit, onBack: () -> Unit) {
                 if (value.isNotEmpty()) {
                     val cm = CookieManager.getInstance()
                     cm.setAcceptCookie(true)
-                    val line = "sp_dc=$value; Domain=.spotify.com; Path=/; Secure"
+                    val line = "sp_dc=$value; Domain=.spotify.com; Path=/; Secure; HttpOnly"
                     cm.setCookie("https://open.spotify.com", line)
                     cm.setCookie("https://accounts.spotify.com", line)
                     cm.flush()
-                    onDone(value)
+                    MyspotiRuntime.host.flushCookies()
+                    MyspotiRuntime.host.load()
+                    onDone()
                 }
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),

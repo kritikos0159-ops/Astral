@@ -176,15 +176,15 @@ class MainActivity : AppCompatActivity() {
                                 onBack = { choosingAccount = false },
                                 onDone = { accountDone() },
                             )
+                            showingCookie -> com.music.spotui.ui.screens.CookieSignInScreen(
+                                onDone = { signInWithCookie() },
+                                onBack = { showingCookie = false },
+                            )
                             LookPref.look == Look.SQUARED && !tv -> SquarePlaybackSetup(
                                 spotifySignIn = { startSpotifySetup() },
                                 musicAccount = { choosingAccount = true },
                                 onCookie = { showingCookie = true },
                                 back = { choosingLook = true },
-                            )
-                            showingCookie -> com.music.spotui.ui.screens.CookieSignInScreen(
-                                onDone = { signInWithCookie() },
-                                onBack = { showingCookie = false },
                             )
                             else -> WelcomeScreen(
                                 onLogin = {
