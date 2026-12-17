@@ -2618,8 +2618,6 @@ private val ConnectedInk = androidx.compose.ui.graphics.Color(0xFF1ED760)
 /** The same green for "this one is already in a playlist of yours". */
 private val SavedInk = ConnectedInk
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
 /**
  * Visible smart-shuffle toggle. Long-press on the shuffle icon still works;
  * this is the button you can see.
@@ -2649,6 +2647,8 @@ private fun SmartShuffleButton(on: Boolean, onClick: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
 private fun ToggleIcon(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     description: String,
