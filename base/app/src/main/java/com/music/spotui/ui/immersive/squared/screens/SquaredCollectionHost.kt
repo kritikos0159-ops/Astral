@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,6 +52,7 @@ import com.music.spotui.ui.viewmodel.PlayerViewModel
 import com.music.spotui.ui.viewmodel.ArtistViewModel
 import com.music.spotui.ui.viewmodel.ShowViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 private const val SORT_PREFS = "squared_track_sort"
 
@@ -68,6 +70,8 @@ fun SquaredCollectionHost(navController: NavController, type: String, id: String
     val recs by vm.recs
     val context = LocalContext.current
     val playerVm: PlayerViewModel = viewModel()
+    val scope = rememberCoroutineScope()
+    val smartUri by SmartShuffle.on
     val kind = if (type == "album") SquaredDetailKind.ALBUM else SquaredDetailKind.PLAYLIST
 
     val page = (resp as? Response.Success)?.data
@@ -167,6 +171,17 @@ fun SquaredCollectionHost(navController: NavController, type: String, id: String
                 playerVm.updateShuffleState(true)
                 vm.play(page, songs.random())
             } else SongPlayer.shufflePlay(songs)
+        },
+        smartOn = page?.uri != null && smartUri == page.uri,
+        onSmartShuffle = page?.takeIf { SmartShuffle.canPlay(it.uri) }?.let { p ->
+            {
+                if (SmartShuffle.on.value == p.uri) {
+                    SmartShuffle.on.value = null
+                } else {
+                    SmartShuffle.on.value = p.uri
+                    scope.launch { runCatching { SmartShuffle.start(p, p.tracks.randomOrNull()) } }
+                }
+            }
         },
         onPlayInOrder = { list, inOrder ->
             val songs = list.mapNotNull(songOf)

@@ -158,6 +158,7 @@ import com.adamglin.phosphoricons.fill.Check
 import com.adamglin.phosphoricons.fill.MagnifyingGlass
 import com.adamglin.phosphoricons.fill.Play
 import com.adamglin.phosphoricons.bold.Shuffle
+import com.adamglin.phosphoricons.bold.Sparkle
 import com.adamglin.phosphoricons.bold.Info
 import com.adamglin.phosphoricons.bold.ArrowDown
 import com.adamglin.phosphoricons.bold.CaretLeft
@@ -226,6 +227,9 @@ fun SquaredCollectionScreen(
     onPlay: (List<CatalogTrack>, Int, Boolean) -> Unit,
     onEnqueue: (CatalogTrack) -> Unit,
     onShuffle: (List<CatalogTrack>) -> Unit,
+    /** Visible smart-shuffle toggle for this playlist. Null hides the button. */
+    onSmartShuffle: (() -> Unit)? = null,
+    smartOn: Boolean = false,
     /**
      * The page's own play button: the list from the top, in its order, as
      * [onShuffle] is the same list in none. Separate from [onPlay] because a
@@ -737,6 +741,8 @@ fun SquaredCollectionScreen(
                 visible.takeIf { it.isNotEmpty() }?.let { onPlayInOrder(it, asContext) }
             },
             onShuffle = { visible.takeIf { it.isNotEmpty() }?.let(onShuffle) },
+            onSmartShuffle = onSmartShuffle,
+            smartOn = smartOn,
             onToggleSearch = {
                 searching = !searching
                 if (!searching) query = ""
@@ -1529,6 +1535,8 @@ private fun DetailHeader(
     onBack: () -> Unit,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
+    onSmartShuffle: (() -> Unit)? = null,
+    smartOn: Boolean = false,
     onToggleSearch: () -> Unit,
     /** What the header opens at, which the artist page makes taller. */
     heroHeight: Dp = HERO_HEIGHT,
@@ -1671,6 +1679,16 @@ private fun DetailHeader(
                     onClick = onShuffle,
                     tint = ink,
                 )
+                if (onSmartShuffle != null) {
+                    CircleAction(
+                        icon = PhosphorIcons.Bold.Sparkle,
+                        description = "Έξυπνη σειρά",
+                        size = 46.dp,
+                        backdrop = backdrop,
+                        onClick = onSmartShuffle,
+                        tint = if (smartOn) Color(0xFF1ED760) else ink,
+                    )
+                }
 
                 // The one solid control on the page, and the only one that says
                 // what it does in words.
