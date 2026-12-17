@@ -130,8 +130,8 @@ enum class SkeletonKind { List, Home, Header }
 @Composable
 fun SkeletonList(count: Int = 6, round: Boolean = false, modifier: Modifier = Modifier) {
     val shown = placeholderAlpha()
+    if (shown.value == 0f) return
     Column(modifier.fillMaxWidth().graphicsLayer { alpha = shown.value }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        if (shown.value == 0f) return@Column
         if (round) repeat(count) {
             Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tone(0xFF242424)))
