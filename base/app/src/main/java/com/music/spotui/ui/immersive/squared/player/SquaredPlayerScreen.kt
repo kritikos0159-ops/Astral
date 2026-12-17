@@ -2417,6 +2417,14 @@ internal fun Controls(
                     onClick = { if (togglesOn) onToggleShuffle() },
                 )
             }
+            if (onToggleSmartShuffle != null) {
+                Box(Modifier.graphicsLayer { alpha = toggles }) {
+                    SmartShuffleButton(
+                        on = state.smartShuffle,
+                        onClick = { if (togglesOn) onToggleSmartShuffle() },
+                    )
+                }
+            }
 
             // Three discs of the same material, the middle one larger. The reference
             // gives the transport its own row of circles rather than icons on a bar,
@@ -2612,6 +2620,35 @@ private val SavedInk = ConnectedInk
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
+/**
+ * Visible smart-shuffle toggle. Long-press on the shuffle icon still works;
+ * this is the button you can see.
+ */
+@Composable
+private fun SmartShuffleButton(on: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (on) GlassInk.copy(alpha = 0.18f) else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            PhosphorIcons.Regular.Sparkle,
+            contentDescription = null,
+            tint = if (on) GlassInk else GlassInkDim,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = "Έξυπνη",
+            color = if (on) GlassInk else GlassInkDim,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+    }
+}
+
 private fun ToggleIcon(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     description: String,
