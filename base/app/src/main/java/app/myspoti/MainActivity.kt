@@ -88,6 +88,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var root: FrameLayout
     private var signedIn by mutableStateOf(false)
     private var showingLogin by mutableStateOf(false)
+    /** The welcome screen's cookie field, instead of Spotify's login page. */
+    private var showingCookie by mutableStateOf(false)
     /** Back from Spotify's login, waiting for the session: a native loading screen, not the web page. */
     private var connecting by mutableStateOf(false)
     /** A pending wait for the session to prove itself after the login page came back. */
@@ -179,9 +181,16 @@ class MainActivity : AppCompatActivity() {
                                 musicAccount = { choosingAccount = true },
                                 back = { choosingLook = true },
                             )
-                            else -> WelcomeScreen(onLogin = {
-                                if (com.music.spotui.ui.screens.Onboarding.welcomeChoosesAccount(tv)) choosingAccount = true else showLogin()
-                            })
+                            showingCookie -> com.music.spotui.ui.screens.CookieSignInScreen(
+                                onDone = { signInWithCookie() },
+                                onBack = { showingCookie = false },
+                            )
+                            else -> WelcomeScreen(
+                                onLogin = {
+                                    if (com.music.spotui.ui.screens.Onboarding.welcomeChoosesAccount(tv)) choosingAccount = true else showLogin()
+                                },
+                                onCookie = { showingCookie = true },
+                            )
                         }
                         // The sign-in page opening (the app's own screen, never a white page) or not coming (an
                         // error with Try again, never a page that stays blank): over whatever is under it.
@@ -493,8 +502,44 @@ class MainActivity : AppCompatActivity() {
     /** Spotify's login page, full screen, until the Web Player comes back signed in. */
     private fun showLogin() {
         showingLogin = true
+        showingCookie = false
         MyspotiRuntime.host.attach(root, visible = true)
         MyspotiRuntime.host.openLogin()
+    }
+
+    /**
+     * sp_dc is already in the WebView cookie jar. Load the desktop player (not the login form)
+     * and hand the screens over once the session token is real.
+     */
+    private fun signInWithCookie() {
+        showingCookie = false
+        connecting = true
+        loginProblem = false
+        MyspotiRuntime.host.attach(root, visible = false)
+        MyspotiRuntime.host.flushCookies()
+        MyspotiRuntime.host.load()
+        loginWait?.cancel()
+        loginWait = lifecycleScope.launch {
+            val wait = SessionWait(SESSION_WAIT_MS, SESSION_LOAD_MAX_MS)
+            var last = android.os.SystemClock.elapsedRealtime()
+            while (!wait.expired) {
+                if (runCatching { MyspotiRuntime.isSignedIn() }.getOrDefault(false)) {
+                    sessionConfirmed()
+                    return@launch
+                }
+                kotlinx.coroutines.delay(500)
+                val now = android.os.SystemClock.elapsedRealtime()
+                wait.tick(
+                    now - last,
+                    lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED),
+                    MyspotiRuntime.spotify.ready.value,
+                )
+                last = now
+            }
+            connecting = false
+            Logbook.log("cookie sign-in: no session, opening Spotify login")
+            showLogin()
+        }
     }
 
     private fun hideLogin() {
