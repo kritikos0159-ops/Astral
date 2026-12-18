@@ -492,7 +492,19 @@ fun SquaredShell(
                                         if (model.song != null) showPlaylists = true
                                     }),
                                     onOpenSongMenu = if (model.song != null) ({ showSongMenu = true }) else null,
-                                    onOpenUri = { route, _ -> navController.navigate(route) { launchSingleTop = true } },
+                                    onOpenUri = { uri, name ->
+                                        val route = if (uri.startsWith("spotify:")) {
+                                            val id = uri.substringAfterLast(':')
+                                            when {
+                                                uri.startsWith("spotify:playlist:") -> com.music.spotui.ui.navigation.playlistRoute(id, name)
+                                                uri.startsWith("spotify:album:") -> com.music.spotui.ui.navigation.albumRoute(name.ifBlank { "album" }, "", id)
+                                                uri.startsWith("spotify:artist:") -> com.music.spotui.ui.navigation.artistRoute(name.ifBlank { "artist" }, id)
+                                                uri.startsWith("spotify:show:") -> com.music.spotui.ui.navigation.showRoute(id, name)
+                                                else -> null
+                                            }
+                                        } else uri
+                                        if (route != null) navController.navigate(route) { launchSingleTop = true }
+                                    },
                                     onOpenAlbum = if (playback.album.isNotBlank()) model.actions.openAlbum else null,
                                     alreadySaved = model.liked,
                                     inLikedSongs = model.liked,
