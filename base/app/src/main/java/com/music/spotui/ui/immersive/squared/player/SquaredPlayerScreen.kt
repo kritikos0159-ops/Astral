@@ -172,6 +172,7 @@ import com.adamglin.phosphoricons.regular.YoutubeLogo
 import com.adamglin.phosphoricons.regular.Repeat
 import com.adamglin.phosphoricons.regular.RepeatOnce
 import com.adamglin.phosphoricons.regular.Sparkle
+import com.adamglin.phosphoricons.regular.Shuffle
 import com.adamglin.phosphoricons.regular.Timer
 import com.adamglin.phosphoricons.regular.TextAlignLeft
 import kotlin.math.abs
