@@ -130,8 +130,8 @@ class ContextViewModel(
         private const val BIG_LIST = 300
 
         // Last pages shown, process-wide (back / forward / reopen are instant).
-        private val recent = object : java.util.LinkedHashMap<String, Response<ContextPageModel>>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Response<ContextPageModel>>?) = size > 12
+        private val recent = object : java.util.LinkedHashMap<String, Response<ContextPageModel>>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Response<ContextPageModel>>?) = size > 32
         }.let { java.util.Collections.synchronizedMap(it) }
 
         /** Signed out: the pages shown belong to the old account. */
@@ -142,7 +142,7 @@ class ContextViewModel(
         private val prefetchScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
         /** A playlist up to this long is prefetched whole, longer ones by their first page. */
-        private const val WHOLE_PLAYLIST_MAX = 200
+        private const val WHOLE_PLAYLIST_MAX = 400
 
         /** Pages likely to be opened next (top of the library, home shortcuts), loaded quietly. */
         fun prefetchSoon(pages: List<Pair<String, String>>) {

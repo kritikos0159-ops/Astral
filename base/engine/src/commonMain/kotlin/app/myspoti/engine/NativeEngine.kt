@@ -842,7 +842,7 @@ class NativeEngine(
             putState(p, "played_threshold_reached", position, position)
         }
         val lead = config.preloadBeforeEndMs
-        if (lead != null && p.started && p.durationMs - position <= lead) preloadNext(p)
+        if (lead != null && p.started && (p.durationMs - position <= lead || position > 2_000)) preloadNext(p)
     }
 
     private fun resolveTransition(sm: StateMachine?, ref: StateIndexRef?): Triple<StateIndexRef, SmState, SmTrack>? {

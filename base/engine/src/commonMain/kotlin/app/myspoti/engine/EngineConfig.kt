@@ -39,7 +39,7 @@ data class EngineConfig(
     /** `strategy` of playback_stats: "MSE" in the browser; a native player may say what it is. */
     val playbackStrategy: String = "MSE",
     /** Preload the next track's media and licence this long before the end; null = as soon as playing. */
-    val preloadBeforeEndMs: Long? = null,
+    val preloadBeforeEndMs: Long? = 45_000,
     /** Retries after a 429 before the error reaches the caller. */
     val maxRateLimitRetries: Int = 3,
 ) {

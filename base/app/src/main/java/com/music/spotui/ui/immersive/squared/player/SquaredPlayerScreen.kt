@@ -455,6 +455,12 @@ fun PlayerScreen(
         if (panel == PlayerPanel.INFO && creditsUri == null) panel = PlayerPanel.NONE
     }
 
+    // Prefetch the next track as soon as the player is open, so a skip starts from memory.
+    LaunchedEffect(queue) {
+        val next = queue.firstOrNull { !it.isCurrent && !it.played && it.uri.startsWith("spotify:track:") }
+        if (next != null) runCatching { com.music.spotui.di.NativeAudio.warm(next.uri) }
+    }
+
     // How far the track-change swipe has been dragged, when the clip stands in
     // for the cover. Written from the gesture and read only inside a
     // graphicsLayer, so following the finger costs a redraw of one layer rather
