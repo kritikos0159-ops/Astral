@@ -668,7 +668,11 @@ fun PlayerScreen(
 
     // The tone the cover fades into, worked out the same way the pages do it.
     val coverAccent by com.music.spotui.ui.immersive.squared.rememberArtworkColor(state.artworkUrl)
-    val coverTone = com.music.spotui.ui.immersive.squared.pageColorFor(coverAccent)
+    val coverTone = if (com.music.spotui.data.preferences.SquaredWhitePref.on) {
+        Color.White
+    } else {
+        com.music.spotui.ui.immersive.squared.pageColorFor(coverAccent)
+    }
 
     // The glass keeps its tint under a panel too. It used to give way as
     // the room behind blurred, and the transport, the title and the tab bar

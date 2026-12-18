@@ -519,6 +519,12 @@ fun SettingsScreen(navController: NavController) {
                 checked = com.music.spotui.data.preferences.AppFontPref.system,
                 onChecked = { com.music.spotui.data.preferences.AppFontPref.set(ctx, it) },
             )
+            OptionRow(
+                label = "Άσπρο θέμα Squared",
+                detail = "Οι λίστες και ο player γίνονται λευκοί",
+                checked = com.music.spotui.data.preferences.SquaredWhitePref.on,
+                onChecked = { com.music.spotui.data.preferences.SquaredWhitePref.set(ctx, it) },
+            )
             LookRow()
             SpicyThemeRow()
             PerformanceModeRow()

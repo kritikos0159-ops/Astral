@@ -434,7 +434,9 @@ fun SquaredCollectionScreen(
     // that colour to be a page, and the reference uses it the same way whether
     // the phone is set to light or dark. The app's own chrome still follows the
     // system; this is the record's, and it owns its ground.
-    val pageColor = if (state.tintHex != null) {
+    val pageColor = if (com.music.spotui.data.preferences.SquaredWhitePref.on) {
+        Color.White
+    } else if (state.tintHex != null) {
         pageColorForHex(state.tintHex, lift = false)
     } else {
         footToneFor(heroFoot ?: accent, mix = 0.5f, lift = false)

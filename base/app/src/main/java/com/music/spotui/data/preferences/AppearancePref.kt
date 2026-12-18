@@ -90,3 +90,16 @@ object LyricsOfflinePref {
         prefs(c).edit().putBoolean(KEY, value).apply()
     }
 }
+
+/** White ground for the Squared theme: playlists and the player use a white page instead of the cover colour. */
+object SquaredWhitePref {
+    private const val KEY = "squared_white"
+
+    var on by mutableStateOf(prefs(com.music.spotui.di.Graph.app).getBoolean(KEY, false))
+        private set
+
+    fun set(c: Context, value: Boolean) {
+        on = value
+        prefs(c).edit().putBoolean(KEY, value).apply()
+    }
+}
