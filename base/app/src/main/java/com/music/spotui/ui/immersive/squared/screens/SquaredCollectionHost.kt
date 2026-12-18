@@ -183,7 +183,25 @@ fun SquaredCollectionHost(navController: NavController, type: String, id: String
                 }
             }
         },
-        onRefresh = page?.takeIf { it.type == "playlist" || it.type == "liked" }?.let { { vm.reload() } },
+        onRefresh = page?.takeIf { it.type == "playlist" }?.let { p ->
+            {
+                scope.launch {
+                    val skip = p.tracks.map { "spotify:track:${it.spotifyTrackId}" }
+                    val recs = runCatching {
+                        app.myspoti.host.android.MyspotiRuntime.api.playlists.recommended(p.uri, limit = 10, skip = skip)
+                    }.getOrDefault(emptyList())
+                    if (recs.isNotEmpty()) {
+                        runCatching {
+                            app.myspoti.host.android.MyspotiRuntime.api.playlists.addTracks(p.uri, recs.map { it.uri })
+                        }
+                        android.widget.Toast.makeText(context, "Προστέθηκαν ${recs.size} νέα", android.widget.Toast.LENGTH_SHORT).show()
+                    } else {
+                        android.widget.Toast.makeText(context, "Δεν βρέθηκαν νέα τραγούδια", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                    vm.reload()
+                }
+            }
+        },
         onPlayInOrder = { list, inOrder ->
             val songs = list.mapNotNull(songOf)
             val first = songs.firstOrNull()

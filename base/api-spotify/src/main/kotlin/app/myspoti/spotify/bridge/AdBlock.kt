@@ -30,13 +30,13 @@ object AdBlock {
                 (elsewhere && activeId != null && activeId == chosenId && !activeId.startsWith("social-connect"))
         )
 
-    private val _active = MutableStateFlow(false)
+    private val _active = MutableStateFlow(true)
 
     /** The blocker acts now (see [activeFor]); set by the app as the device that plays changes. */
     val active: StateFlow<Boolean> = _active.asStateFlow()
 
-    /** Sets [active]: [on] is [activeFor] of the device that plays now. */
-    fun setActive(on: Boolean) { _active.value = on && !AccountPlan.isPremium }
+    /** Sets [active]. Always on when asked: the user wants no ads, premium or not. */
+    fun setActive(on: Boolean) { _active.value = on }
 
     /** One rule of the list: [host] and its subdomains, and only the paths starting with [path] when set. */
     internal data class Rule(val host: String, val path: String?) {
@@ -76,10 +76,10 @@ object AdBlock {
     /** Every host a rule names, for a host that filters by URL pattern before asking [isBlocked] (the desktop one). */
     val hosts: List<String> get() = (rules.ads + rules.trackers).map { it.host }.distinct()
 
-    /** Whether the page is refused [url]: an ad or tracker host of the list, only while the blocker is [active]. */
-    fun isBlocked(url: String): Boolean = isBlocked(url, _active.value && !AccountPlan.isPremium)
+    /** Whether the page is refused [url]. Always, while the blocker is active — premium no longer skips it. */
+    fun isBlocked(url: String): Boolean = isBlocked(url, _active.value)
 
-    fun withoutAds(body: String): String = withoutAds(body, _active.value && !AccountPlan.isPremium)
+    fun withoutAds(body: String): String = withoutAds(body, _active.value)
 
     internal fun withoutAds(body: String, blocking: Boolean): String {
         if (!blocking || "\"state_machine\"" !in body) return body
