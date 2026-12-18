@@ -1016,6 +1016,12 @@ private fun DisplayPage(open: (SettingsPage) -> Unit, back: () -> Unit) {
                     onChecked = { squaredPrefs.setAnimatedCovers(it) },
                     detail = stringResource(R.string.squared_animated_covers_note),
                 )
+                ImmersiveSwitchRow(
+                    "Άσπρο θέμα",
+                    checked = com.music.spotui.data.preferences.SquaredWhitePref.on,
+                    onChecked = { com.music.spotui.data.preferences.SquaredWhitePref.set(ctx, it) },
+                    detail = "Οι λίστες και ο player γίνονται λευκοί",
+                )
             }
             row {
                 ImmersiveGroupRow(
