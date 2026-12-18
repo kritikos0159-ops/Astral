@@ -170,6 +170,7 @@ import com.adamglin.phosphoricons.bold.Check
 import com.adamglin.phosphoricons.bold.Star
 import com.adamglin.phosphoricons.bold.Users
 import com.adamglin.phosphoricons.bold.Waveform
+import com.adamglin.phosphoricons.bold.ArrowsClockwise
 import com.adamglin.phosphoricons.bold.ArrowsDownUp
 import com.adamglin.phosphoricons.bold.ArrowCircleDown
 import com.adamglin.phosphoricons.fill.Shuffle
@@ -230,6 +231,8 @@ fun SquaredCollectionScreen(
     /** Visible smart-shuffle toggle for this playlist. Null hides the button. */
     onSmartShuffle: (() -> Unit)? = null,
     smartOn: Boolean = false,
+    /** Reloads the playlist so new songs appear, like Spotify's refresh. */
+    onRefresh: (() -> Unit)? = null,
     /**
      * The page's own play button: the list from the top, in its order, as
      * [onShuffle] is the same list in none. Separate from [onPlay] because a
@@ -743,6 +746,7 @@ fun SquaredCollectionScreen(
             onShuffle = { visible.takeIf { it.isNotEmpty() }?.let(onShuffle) },
             onSmartShuffle = onSmartShuffle,
             smartOn = smartOn,
+            onRefresh = onRefresh,
             onToggleSearch = {
                 searching = !searching
                 if (!searching) query = ""
@@ -1537,6 +1541,7 @@ private fun DetailHeader(
     onShuffle: () -> Unit,
     onSmartShuffle: (() -> Unit)? = null,
     smartOn: Boolean = false,
+    onRefresh: (() -> Unit)? = null,
     onToggleSearch: () -> Unit,
     /** What the header opens at, which the artist page makes taller. */
     heroHeight: Dp = HERO_HEIGHT,
@@ -1679,15 +1684,41 @@ private fun DetailHeader(
                     onClick = onShuffle,
                     tint = ink,
                 )
+                if (onRefresh != null) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircleAction(
+                            icon = PhosphorIcons.Bold.ArrowsClockwise,
+                            description = "Νέα τραγούδια",
+                            size = 46.dp,
+                            backdrop = backdrop,
+                            onClick = onRefresh,
+                            tint = ink,
+                        )
+                        Text(
+                            "Νέα",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ink.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
                 if (onSmartShuffle != null) {
-                    CircleAction(
-                        icon = PhosphorIcons.Bold.Sparkle,
-                        description = "Έξυπνη σειρά",
-                        size = 46.dp,
-                        backdrop = backdrop,
-                        onClick = onSmartShuffle,
-                        tint = if (smartOn) Color(0xFF1ED760) else ink,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircleAction(
+                            icon = PhosphorIcons.Bold.Sparkle,
+                            description = "Έξυπνη σειρά",
+                            size = 46.dp,
+                            backdrop = backdrop,
+                            onClick = onSmartShuffle,
+                            tint = if (smartOn) Color(0xFF1ED760) else ink,
+                        )
+                        Text(
+                            "Έξυπνη",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (smartOn) Color(0xFF1ED760) else ink.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
 
                 // The one solid control on the page, and the only one that says

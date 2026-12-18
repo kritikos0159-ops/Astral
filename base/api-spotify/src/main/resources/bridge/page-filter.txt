@@ -43,6 +43,12 @@ pixel.adsafeprotected.com   # Myspoti
 fwmrm.net                   # Myspoti; FreeWheel ad server
 ads.spotify.com             # Myspoti
 adserver.spotify.com        # Myspoti
+# Video ad hosts
+imasdk.googleapis.com       # Myspoti
+googlevideo.com             # Myspoti; video ads
+youtube.com/api/stats/ads   # Myspoti
+doubleclick.net             # Myspoti
+googlesyndication.com       # Myspoti
 
 [trackers]
 googletagmanager.com        # Myspoti

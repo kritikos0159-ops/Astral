@@ -172,7 +172,7 @@ import com.adamglin.phosphoricons.regular.YoutubeLogo
 import com.adamglin.phosphoricons.regular.Repeat
 import com.adamglin.phosphoricons.regular.RepeatOnce
 import com.adamglin.phosphoricons.regular.Sparkle
-import com.adamglin.phosphoricons.regular.Shuffle
+import com.adamglin.phosphoricons.regular.Timer
 import com.adamglin.phosphoricons.regular.TextAlignLeft
 import kotlin.math.abs
 
@@ -2509,6 +2509,16 @@ internal fun Controls(
                     active = state.repeatMode != Player.REPEAT_MODE_OFF,
                     onClick = { if (togglesOn) onCycleRepeat() },
                 )
+            }
+            Box(Modifier.graphicsLayer { alpha = toggles }) {
+                var showSleep by remember { mutableStateOf(false) }
+                ToggleIcon(
+                    icon = PhosphorIcons.Regular.Timer,
+                    description = "Sleep timer",
+                    active = com.music.spotui.di.SongPlayer.sleepEndsAt.value != null,
+                    onClick = { if (togglesOn) showSleep = true },
+                )
+                if (showSleep) com.music.spotui.ui.components.SleepTimerSheet { showSleep = false }
             }
     }
     }

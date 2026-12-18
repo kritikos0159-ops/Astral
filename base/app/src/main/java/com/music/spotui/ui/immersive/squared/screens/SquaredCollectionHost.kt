@@ -183,6 +183,7 @@ fun SquaredCollectionHost(navController: NavController, type: String, id: String
                 }
             }
         },
+        onRefresh = page?.takeIf { it.type == "playlist" || it.type == "liked" }?.let { { vm.reload() } },
         onPlayInOrder = { list, inOrder ->
             val songs = list.mapNotNull(songOf)
             val first = songs.firstOrNull()
