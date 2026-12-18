@@ -34,6 +34,15 @@ securepubads.g.doubleclick.net # Myspoti
 googleads.g.doubleclick.net # Myspoti
 pagead2.googlesyndication.com # Myspoti
 imasdk.googleapis.com       # Myspoti; also EasyList adservers
+adservice.google.com        # Myspoti
+tpc.googlesyndication.com   # Myspoti
+ad.doubleclick.net          # Myspoti
+ade.googlesyndication.com   # Myspoti
+static.adsafeprotected.com  # Myspoti
+pixel.adsafeprotected.com   # Myspoti
+fwmrm.net                   # Myspoti; FreeWheel ad server
+ads.spotify.com             # Myspoti
+adserver.spotify.com        # Myspoti
 
 [trackers]
 googletagmanager.com        # Myspoti

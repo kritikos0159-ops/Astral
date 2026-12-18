@@ -83,6 +83,8 @@ object AdBlock {
 
     internal fun withoutAds(body: String, blocking: Boolean): String {
         if (!blocking || "\"state_machine\"" !in body) return body
+        // Fast path: no ad markers means nothing to rewrite. Avoids the JSON parse on every reply.
+        if (!AD_HINT.containsMatchIn(body)) return body
         return runCatching {
             val root = Json.parseToJsonElement(body).jsonObject
             val machine = root["state_machine"] as? JsonObject ?: return body
@@ -92,6 +94,14 @@ object AdBlock {
             fun stateAt(i: Int) = states.getOrNull(i) as? JsonObject
             fun trackOf(i: Int) = index(stateAt(i), "track")?.let { tracks.getOrNull(it) as? JsonObject }
             fun isAd(i: Int) = AdSchedule.isAdTrack(trackOf(i))
+            fun way(i: Int, key: String) = index((stateAt(i)?.get("transitions") as? JsonObject)?.get(key) as? JsonObject, "state_index")
+            // Walk past a whole ad run (up to 8) to the first real song.
+            fun firstSongAfter(from: Int): Int? {
+                var at: Int? = from
+                var hops = 0
+                while (at != null && isAd(at) && hops++ < 8) at = way(at, "advance")
+                return at?.takeIf { !isAd(it) }
+            }
             var changed = false
             val newStates = states.mapIndexed { idx, el ->
                 val st = el as? JsonObject ?: return@mapIndexed el
@@ -100,11 +110,18 @@ object AdBlock {
                 val advance = transitions["advance"] as? JsonObject ?: return@mapIndexed el
                 val advIdx = index(advance, "state_index") ?: return@mapIndexed el
                 if (!isAd(advIdx)) return@mapIndexed el
-                val skipNext = transitions["skip_next"] as? JsonObject ?: return@mapIndexed el
-                val skipIdx = index(skipNext, "state_index") ?: return@mapIndexed el
-                if (trackOf(skipIdx) == null || isAd(skipIdx)) return@mapIndexed el
+                // Prefer the existing skip_next when it already lands on a song; otherwise walk the ad run.
+                val skipNext = transitions["skip_next"] as? JsonObject
+                val skipIdx = skipNext?.let { index(it, "state_index") }
+                val target = when {
+                    skipIdx != null && trackOf(skipIdx) != null && !isAd(skipIdx) -> skipNext
+                    else -> firstSongAfter(advIdx)?.let { songIdx ->
+                        // Reuse the advance object shape, just retarget its state_index.
+                        JsonObject(LinkedHashMap(advance).apply { put("state_index", JsonPrimitive(songIdx.toString())) })
+                    }
+                } ?: return@mapIndexed el
                 changed = true
-                val newTransitions = LinkedHashMap(transitions).apply { put("advance", skipNext) }
+                val newTransitions = LinkedHashMap(transitions).apply { put("advance", target) }
                 JsonObject(LinkedHashMap(st).apply { put("transitions", JsonObject(newTransitions)) })
             }
             if (!changed) return body
@@ -112,6 +129,8 @@ object AdBlock {
             JsonObject(LinkedHashMap(root).apply { put("state_machine", newMachine) }).toString()
         }.getOrDefault(body)
     }
+
+    private val AD_HINT = Regex("\"AD\"|spotify:ad:|\"is_advertisement\"|\"ad_id\"")
 
     internal fun isBlocked(url: String, blocking: Boolean): Boolean {
         if (!blocking) return false
