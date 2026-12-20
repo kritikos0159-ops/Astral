@@ -318,20 +318,17 @@ fun SquaredHomeScreen(
                 LazyColumn(
                     Modifier
                         .fillMaxSize()
-                        // Fades the first rows out under the header instead of
-                        // cutting them off square. DstIn needs a layer of its
-                        // own, or the mask would erase the page behind the list
-                        // as well.
-                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                        // Cheap fade under the header. An Offscreen DstIn mask
+                        // of the whole list forces a full render target every
+                        // frame and is what made scrolling hitch.
                         .drawWithContent {
                             drawContent()
                             if (collapse > 0.01f) {
                                 drawRect(
                                     brush = Brush.verticalGradient(
-                                        0f to Color.Transparent,
-                                        (FADE_FRACTION * collapse) to Color.Black,
+                                        0f to Color.Black.copy(alpha = collapse),
+                                        (FADE_FRACTION * collapse * 4f).coerceAtMost(0.35f) to Color.Transparent,
                                     ),
-                                    blendMode = BlendMode.DstIn,
                                 )
                             }
                         },
@@ -373,7 +370,7 @@ fun SquaredHomeScreen(
                         ((shelvesLoading && filter == Feed.ALL) || (podcastsLoading && filter == Feed.PODCASTS))
                     ) {
                         items(SHELF_OUTLINES, key = { "shelf-outline-$it" }, contentType = { "skeleton" }) {
-                            Box(Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = tween(200))) {
+                            Box {
                                 SkeletonSection(tileWidth = 152.dp, tileHeight = 152.dp)
                             }
                         }
@@ -382,14 +379,14 @@ fun SquaredHomeScreen(
                     // with the same title, and a key used twice crashes the list.
                     visible.forEachIndexed { index, shelf ->
                         item(key = "shelf-heading-$index-${shelf.title}", contentType = "shelf") {
-                            Box(Modifier.animateItem(fadeInSpec = tween(320), placementSpec = null, fadeOutSpec = null)) {
+                            Box {
                                 // The first sits just under the chips, which
                                 // carry the header's margin already.
                                 Heading(shelf.title, top = if (index == 0) 12.dp else 30.dp)
                             }
                         }
                         item(key = "shelf-$index-${shelf.title}", contentType = "shelf") {
-                            Box(Modifier.animateItem(fadeInSpec = tween(320), placementSpec = null, fadeOutSpec = null)) {
+                            Box {
                                 Carousel(shelf.items, key = { it.uri }) { entry ->
                                     PlaylistTile(entry) {
                                         if (entry.uri.startsWith("spotify:episode:")) {

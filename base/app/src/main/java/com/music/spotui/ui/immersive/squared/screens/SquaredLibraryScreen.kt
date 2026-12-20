@@ -852,17 +852,15 @@ private fun scrolledAway(index: Int, offset: Int): Float =
  * drawing, so the scroll does not recompose the page.
  */
 private fun Modifier.topFade(amount: () -> Float): Modifier = this
-    .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
     .drawWithContent {
         drawContent()
         val a = amount()
         if (a > 0.01f) {
             drawRect(
                 brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    (FADE_FRACTION * a) to Color.Black,
+                    0f to Color.Black.copy(alpha = a),
+                    (FADE_FRACTION * a * 4f).coerceAtMost(0.35f) to Color.Transparent,
                 ),
-                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
             )
         }
     }
