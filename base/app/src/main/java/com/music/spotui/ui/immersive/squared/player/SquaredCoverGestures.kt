@@ -19,6 +19,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +70,7 @@ fun CoverGestures(
      * that can move, and it is not ours to place.
      */
     onDrag: (Float) -> Unit = {},
+    onDoubleTap: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val offsetX = remember { Animatable(0f) }
@@ -84,8 +86,17 @@ fun CoverGestures(
         snapshotFlow { offsetX.value }.collect { report(it) }
     }
 
+    val tap = if (onDoubleTap != null) {
+        Modifier.pointerInput(onDoubleTap) {
+            detectTapGestures(onDoubleTap = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onDoubleTap?.invoke()
+            })
+        }
+    } else Modifier
     Box(
         modifier
+            .then(tap)
             .graphicsLayer {
                 if (!followFinger) return@graphicsLayer
                 translationX = offsetX.value

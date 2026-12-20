@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
 private val THUMB_HELD = 36.dp
 
 /** The height the bar takes in the column, the touch target's. */
-private val BAR_ROOM = 28.dp
+private val BAR_ROOM = 36.dp
 
 /** How long the thumb waits at a seek's target for playback to reach it. */
 private const val SETTLE_MS = 2_000L
@@ -165,7 +165,7 @@ fun GlassProgressBar(
             .fillMaxWidth()
             // The touch target is taller than the bar. A 6dp-high capsule is
             // accurate to look at and almost impossible to grab.
-            .height(28.dp)
+            .height(36.dp)
             .pointerInput(durationMs) {
                 width = size.width.toFloat()
                 detectTapGestures { offset ->
@@ -195,14 +195,14 @@ fun GlassProgressBar(
             Modifier
                 .padding(vertical = 11.dp)
                 .fillMaxWidth()
-                .height(6.dp)
+                .height(10.dp)
                 .clip(RoundedCornerShape(50))
                 .background(trackColor),
         )
         Box(
             Modifier
                 .padding(vertical = 11.dp)
-                .height(6.dp)
+                .height(10.dp)
                 .clip(RoundedCornerShape(50))
                 .background(accentColor)
                 .fillMaxHeight()

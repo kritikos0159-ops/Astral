@@ -174,6 +174,7 @@ import com.adamglin.phosphoricons.regular.RepeatOnce
 import com.adamglin.phosphoricons.regular.Sparkle
 import com.adamglin.phosphoricons.regular.Shuffle
 import com.adamglin.phosphoricons.regular.Timer
+import com.adamglin.phosphoricons.regular.Trash
 import com.adamglin.phosphoricons.regular.TextAlignLeft
 import kotlin.math.abs
 
@@ -1297,6 +1298,7 @@ fun PlayerScreen(
                                     canGoPrevious = state.hasPrevious,
                                     followFinger = false,
                                     onDrag = { coverSwipe.floatValue = it },
+                                    onDoubleTap = onToggleLike,
                                     modifier = Modifier.fillMaxSize(),
                                 ) {
                                     Box(Modifier.fillMaxSize())
@@ -2530,6 +2532,14 @@ internal fun Controls(
                     onClick = { if (togglesOn) showSleep = true },
                 )
                 if (showSleep) com.music.spotui.ui.components.SleepTimerSheet { showSleep = false }
+            }
+            Box(Modifier.graphicsLayer { alpha = toggles }) {
+                ToggleIcon(
+                    icon = PhosphorIcons.Regular.Trash,
+                    description = "Clear queue",
+                    active = false,
+                    onClick = { if (togglesOn) com.music.spotui.di.SongPlayer.clearQueue() },
+                )
             }
     }
     }
