@@ -220,7 +220,7 @@ private const val PANEL_DIM = 0.26f
 /** How far the room behind the player is blurred under an open panel. */
 private val PANEL_BLUR = 26.dp
 
-private const val CANVAS_HANDOVER = 500
+private const val CANVAS_HANDOVER = 140
 
 /** The shape the catalogue files an extended cover in: three by four. */
 private const val DETAIL_ASPECT = 3f / 4f
@@ -254,7 +254,7 @@ private val VIDEO_ROW_HEIGHT = 54.dp
 private const val STAGE_FADE_MS = 180
 
 /** And the whole of a change between the cover and a Canvas; see the use of it. */
-private const val CLIP_FADE_MS = 460
+private const val CLIP_FADE_MS = 120
 
 /**
  * The song, on one line across the top while its lyrics are read alone: the
@@ -619,7 +619,7 @@ fun PlayerScreen(
     val tier = LocalPerformanceTier.current
     val canvasBlur by animateDpAsState(
         targetValue = if (panelOpen && tier.allowBlurEffects) PANEL_BLUR else 0.dp,
-        animationSpec = tween(320),
+        animationSpec = tween(110),
         label = "canvasBlur",
     )
 
@@ -629,7 +629,7 @@ fun PlayerScreen(
     // and on the same signal.
     val panelDim by animateFloatAsState(
         targetValue = if (panelOpen) PANEL_DIM else 0f,
-        animationSpec = tween(320),
+        animationSpec = tween(110),
         label = "panelDim",
     )
 
@@ -1969,7 +1969,7 @@ private fun android.graphics.Bitmap.edges(): AmbientEdges {
 private const val AMBIENT_INTERVAL_MS = 900L
 
 /** How long a colour takes to become the next one. */
-private const val AMBIENT_FADE_MS = 2500
+private const val AMBIENT_FADE_MS = 280
 
 /** Side of the thumbnail each sample is taken from. */
 private const val AMBIENT_SAMPLE = 16
@@ -2214,7 +2214,7 @@ private fun Cover(
     ) {
         Crossfade(
             targetState = state.artworkUrl to state.title,
-            animationSpec = tween(320),
+            animationSpec = tween(110),
             label = "art",
         ) { (url, title) ->
             SquaredArtwork(
@@ -2255,8 +2255,8 @@ private fun TitleBlock(
     AnimatedContent(
         targetState = state.title to state.artist,
         transitionSpec = {
-            (slideInVertically { it / 2 } + fadeIn(tween(220)))
-                .togetherWith(slideOutVertically { -it / 2 } + fadeOut(tween(170)))
+            (slideInVertically { it / 2 } + fadeIn(tween(90)))
+                .togetherWith(slideOutVertically { -it / 2 } + fadeOut(tween(70)))
         },
         label = "title",
         modifier = modifier,

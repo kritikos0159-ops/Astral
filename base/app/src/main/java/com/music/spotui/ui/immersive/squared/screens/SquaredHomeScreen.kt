@@ -291,7 +291,7 @@ fun SquaredHomeScreen(
                     transitionSpec = {
                         // Short and vertical: the sections do not move sideways
                         // when they are filtered, so neither should the change.
-                        (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 })
+                        (fadeIn(tween(120)) + slideInVertically(tween(140)) { it / 14 })
                             .togetherWith(fadeOut(tween(120)))
                     },
                     label = "feed",

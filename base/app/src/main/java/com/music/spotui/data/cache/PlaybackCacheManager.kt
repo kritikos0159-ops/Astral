@@ -40,7 +40,7 @@ object PlaybackCacheManager {
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(KEY_PRELOADING_ENABLED, true)
 
     private fun preloadCount(context: Context): Int =
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getInt(KEY_PRELOAD_COUNT, 2).coerceIn(1, 10)
+        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getInt(KEY_PRELOAD_COUNT, 5).coerceIn(1, 10)
 
     private fun cacheCapMb(context: Context): Int =
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getInt(KEY_CACHE_CAP_MB, 1000)
@@ -62,7 +62,7 @@ object PlaybackCacheManager {
 
         preloadJob?.cancel()
         preloadJob = scope.launch {
-            kotlinx.coroutines.delay(3_000)
+            kotlinx.coroutines.delay(250)
             if (maxCapBytes > 0) {
                 PlaybackCacheStore.enforceCap(maxCapBytes)
             }
