@@ -224,7 +224,7 @@ fun LyricsView(
             .fillMaxSize()
             .graphicsLayer { clip = false }
             .then(
-                if (tier.allowOffscreenFadeEdges) {
+                if (false) {
                     Modifier
                         .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
                         .drawWithCache {

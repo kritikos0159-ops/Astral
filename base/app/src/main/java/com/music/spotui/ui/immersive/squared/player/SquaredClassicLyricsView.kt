@@ -108,7 +108,7 @@ fun ClassicLyricsView(
         modifier = modifier
             .fillMaxSize()
             .then(
-                if (tier.allowOffscreenFadeEdges) {
+                if (false) {
                     Modifier
                         .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
                         .drawWithCache {

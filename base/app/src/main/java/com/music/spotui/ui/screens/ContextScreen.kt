@@ -1732,12 +1732,16 @@ object SmartShuffle {
         val api = Graph.api
         val inList = p.tracks.map { it.spotifyTrackId }.toSet()
         return withContext(Dispatchers.IO) {
-            if (p.type == "liked") {
-                // Spotify's playlist extender refuses Liked Songs: the radios of a few liked songs instead.
-                p.tracks.shuffled().take(3).flatMap { api.getRecommendations(listOf(it.spotifyTrackId)).take(8) }
-            } else runCatching { MyspotiRuntime.api.playlists.recommended(p.uri, limit = 20) }.getOrDefault(emptyList()).map(api::songOf)
-                // Spotify's extender gives nothing for some playlists: the radios of a few of its songs.
-                .ifEmpty { p.tracks.shuffled().take(3).flatMap { runCatching { api.getRecommendations(listOf(it.spotifyTrackId)).take(8) }.getOrDefault(emptyList()) } }
+            val fromExtender = if (p.type == "liked") emptyList() else
+                runCatching { MyspotiRuntime.api.playlists.recommended(p.uri, limit = 40) }.getOrDefault(emptyList()).map(api::songOf)
+            // More seeds, more songs: the radios of several tracks from the list, plus the
+            // one playing, so the mix is not the same few suggestions every time.
+            val seeds = (listOfNotNull(SongPlayer.nowPlaying.value.uri.substringAfterLast(':').takeIf { it.isNotBlank() }) +
+                p.tracks.shuffled().map { it.spotifyTrackId }).distinct().take(6)
+            val fromRadio = seeds.flatMap { id ->
+                runCatching { api.getRecommendations(listOf(id)).take(12) }.getOrDefault(emptyList())
+            }
+            fromExtender + fromRadio
         }.filter { it.spotifyTrackId !in inList }.distinctBy { it.spotifyTrackId }.shuffled()
     }
 
