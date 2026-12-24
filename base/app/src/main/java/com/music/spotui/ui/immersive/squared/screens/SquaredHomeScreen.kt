@@ -1226,8 +1226,8 @@ private val COVER_SIZE = 210.dp
 /** How much of the list's height the fade under the header covers. */
 private const val FADE_FRACTION = 0.045f
 
-private const val FEED_SIZE = 6
-private const val CAROUSEL_SIZE = 8
+private const val FEED_SIZE = 12
+private const val CAROUSEL_SIZE = 14
 
 /** With the library filter on, the carousel is the whole point of the page. */
 private const val LIBRARY_SIZE = 30

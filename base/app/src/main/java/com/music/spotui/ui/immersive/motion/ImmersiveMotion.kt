@@ -39,7 +39,7 @@ object ImmersiveMotion {
      * moves on a finger uses a spring, everything that fades uses these. Screens pick from here
      * instead of writing their own numbers.
      */
-    const val FADE_MS = 150
+    const val FADE_MS = 90
     const val MEDIUM_MS = 320
     const val LONG_MS = 420
     const val TINT_MS = 600
@@ -68,10 +68,10 @@ object ImmersiveMotion {
      */
     fun slideSpring(reduce: Boolean = false): androidx.compose.animation.core.AnimationSpec<Float> =
         if (reduce) androidx.compose.animation.core.snap()
-        else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 195f, visibilityThreshold = 0.5f)
+        else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 420f, visibilityThreshold = 0.5f)
 
     /** A page pushed or popped by the nav host. */
-    private const val PAGE_MS = 380
+    private const val PAGE_MS = 160
 
     /**
      * Enter/exit specs for `NavHost` in the Immersive look. Switching between the three tabs is

@@ -185,7 +185,7 @@ fun PlayerScreen(navController: NavController) {
         }
     }
     // Track changes cross-fade the background instead of snapping.
-    val dominentColor by androidx.compose.animation.animateColorAsState(coverColor, androidx.compose.animation.core.tween(450), label = "cover")
+    val dominentColor by androidx.compose.animation.animateColorAsState(coverColor, androidx.compose.animation.core.tween(160), label = "cover")
     // The page's own gradient uses the mini player's colour (same cache entry, so no second
     // extraction when the mini player has already seen the cover); the muted colour above stays
     // for the lyrics and as a fallback for covers without a dark vibrant swatch.
@@ -194,7 +194,7 @@ fun PlayerScreen(navController: NavController) {
         Palette.cachedFirst(songCoverUri)?.let { tintColor = it; return@LaunchedEffect }
         if (songCoverUri.isNotBlank()) Palette().extractFirstColorFromImageUrl(context, songCoverUri) { tintColor = it }
     }
-    val backdropColor by androidx.compose.animation.animateColorAsState(tintColor ?: coverColor, androidx.compose.animation.core.tween(450), label = "backdrop")
+    val backdropColor by androidx.compose.animation.animateColorAsState(tintColor ?: coverColor, androidx.compose.animation.core.tween(160), label = "backdrop")
     // A real crossfade (see SongBlend): the cover and the backdrop go from the outgoing song to
     // this one with the fade's progress, the words and times switch once, half way.
     val blend = com.music.spotui.ui.components.rememberSongBlend()
