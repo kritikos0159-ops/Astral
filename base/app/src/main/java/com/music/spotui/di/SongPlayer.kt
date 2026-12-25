@@ -90,7 +90,7 @@ object SongPlayer {
     /** "Next" taps closer than this are sent as one jump. */
     private const val SKIP_BURST_MS = 160L
     /** Skip commands are at least this far apart; taps in between add up (see [next]). */
-    private const val MIN_SKIP_GAP_MS = 450L
+    private const val MIN_SKIP_GAP_MS = 700L
     /** An ad break shorter than this is never shown (see the adPlaying collector). */
     private const val AD_SHOW_AFTER_MS = 2_000L
     /** After a local file starts, engine states this recent still predate the pause. */
@@ -1869,8 +1869,13 @@ object SongPlayer {
         val isLatest = { routeAsk.get() == ask }
         spotifyFallbackId = null; fallbackRest = null
         cancelBurst()
-        // The row is on screen at once. The current song keeps playing until an extension
-        // actually has this one: pausing first left a silent gap of up to PICK_AUDIO_MS.
+        // Hand off at once: the song already playing stops, the tapped one is on screen.
+        // The ask is short (PICK_AUDIO_MS), so the gap is brief; leaving it playing made a
+        // skip look paused when the page and the extension disagreed.
+        if (LocalPlayer.active.value) LocalPlayer.pause()
+        else if (playing) { intendPaused(); transport(pullBack = false) { api.player.pause() } }
+        intendPlaying()
+        playing = true; bufferingState.value = true
         positionMs = 0; positionAt = SystemClock.elapsedRealtime()
         routingState.value = trackId; routingUntil = SystemClock.elapsedRealtime() + ROUTE_HOLD_MS
         routingContext = contextName
@@ -2560,7 +2565,8 @@ object SongPlayer {
             val tappedOn = api.player.state.value?.item?.uri
             // The device check after the skip, as for a resume: before it, a slow network held
             // every skip for the device list's round trip (up to DEVICES_WAIT_MS).
-            transport(waitReady = !stateSeen, checkAfter = true, pullBack = false, done = { ok -> skipDone(shown, ok) }) {
+            intendPlaying()
+        transport(waitReady = !stateSeen, checkAfter = true, pullBack = false, done = { ok -> skipDone(shown, ok) }) {
                 val now = api.player.state.value?.item?.uri
                 if (tappedOn != null && now != null && now != tappedOn) {
                     app.myspoti.host.android.Logbook.log("next not sent: the song it was tapped on had already ended")
@@ -2656,6 +2662,7 @@ object SongPlayer {
         val target = burstUpcoming.getOrNull(burstTaps - 1)
         app.myspoti.host.android.Logbook.log("next taps merged: $burstTaps skips${if (target != null) " in one jump to ${target.name}" else ", sent as a plain next"}")
         val shown = pendingSkip
+        intendPlaying()
         transport(waitReady = !stateSeen, checkAfter = true, pullBack = false, done = { ok -> skipDone(shown, ok) }) {
             if (target == null) api.player.next() else api.player.skipTo(target)
         }
