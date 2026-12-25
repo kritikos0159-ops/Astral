@@ -1869,13 +1869,15 @@ object SongPlayer {
         val isLatest = { routeAsk.get() == ask }
         spotifyFallbackId = null; fallbackRest = null
         cancelBurst()
-        if (LocalPlayer.active.value) LocalPlayer.pause()
-        else if (playing) { intendPaused(); transport(pullBack = false) { api.player.pause() } }
-        playing = false; bufferingState.value = true
+        // The row is on screen at once. The current song keeps playing until an extension
+        // actually has this one: pausing first left a silent gap of up to PICK_AUDIO_MS.
         positionMs = 0; positionAt = SystemClock.elapsedRealtime()
         routingState.value = trackId; routingUntil = SystemClock.elapsedRealtime() + ROUTE_HOLD_MS
         routingContext = contextName
-        song?.let(::showRouted)
+        song?.let { s ->
+            showRouted(s)
+            boundState?.updateSongState(s.coverUri, s.title, s.singer, true, s.id, 0, s.album)
+        }
         scope.launch {
             val played = runCatching { play(isLatest) { s -> main.post { if (isLatest()) showRouted(s) } } }
                 .onFailure { app.myspoti.host.android.Logbook.log("audio: asking the extensions for $trackId failed: $it") }
