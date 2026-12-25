@@ -108,7 +108,7 @@ object Extensions {
      * a source whose server timed out held the tap silent 12 s, up to [AUDIO_MS]). The extension
      * is asked again for the next songs; one timing out several times in a row is set aside a while.
      */
-    const val PICK_AUDIO_MS = 800L
+    const val PICK_AUDIO_MS = 350L
     /** A download-source hook call (an extension may try several places). */
     const val DOWNLOAD_MS = HookBudgets.DOWNLOAD
     private const val TRACK_MS = HookBudgets.TRACK

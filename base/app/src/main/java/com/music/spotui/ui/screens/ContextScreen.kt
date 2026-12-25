@@ -522,6 +522,8 @@ class ContextViewModel(
     fun play(p: ContextPageModel, song: SongsModel, sort: TrackOrder = TrackOrder()) {
         com.music.spotui.di.NativeAudio.tapped()
         playedSort = sort
+        // Every list, including Liked Songs: the row is on screen before any check or network.
+        state.updateSongState(song.coverUri, song.title, song.singer, true, song.id, 0, song.album)
         // A mixed playlist (Mix on, Soloist playing): its own Connect context, in the playlist's order, so Soloist mixes it.
         // AppShuffle is skipped on purpose: Spotify's Mix keeps the playlist order. Local files fall through to the checks below.
         if (p.type == "playlist" && !with(com.music.spotui.data.local.LocalFileMatch) { song.isUnmatchedLocal || song.isDeviceFile } && com.music.spotui.automix.SpotifyMixChoice.asContext(p.uri)) {
@@ -601,10 +603,15 @@ class ContextViewModel(
         // Main.immediate: runs inline until the first suspension, so a short list plays exactly as before.
         // A big list is mapped off the main thread: leaving the page must not cancel the play.
         (if (p.tracks.size > BIG_LIST) app.myspoti.host.android.MyspotiRuntime.scope else viewModelScope).launch {
+            // Liked Songs is huge: start the song first, register the rest behind it.
             if (p.type == "liked" || p.type == "liked-artist") {
+                if (gen != playGen) return@launch
+                SongPlayer.playSong(song.url, contextUri = p.uri, order = null, askExtensions = false)
+                state.updateSongState(song.coverUri, song.title, song.singer, true, song.id, 0, song.album)
                 val urls = if (p.tracks.size > BIG_LIST) withContext(Dispatchers.Default) { p.tracks.map { it.url } } else p.tracks.map { it.url }
                 if (gen != playGen) return@launch
                 SongPlayer.registerLikedSongs(urls)
+                return@launch
             }
             // Sorted by the user: Spotify plays the list in that order, not the playlist's. An
             // artist's liked songs are a part of Liked Songs: always given, so only they play.
