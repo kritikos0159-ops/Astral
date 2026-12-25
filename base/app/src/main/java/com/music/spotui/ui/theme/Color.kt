@@ -164,10 +164,10 @@ val SpotifusionElevated = Color(0xFF282828)
 val SpotifusionGreen = Color(0xFF1DB954)
 
 /** Glassify translucent frosted surface (`spicetify-glassify`) and crisp 1dp specular border. */
-val GlassifyBackground = Color(0xFF0E1118)
-val GlassifyGlassFill = Color(0x28333338)
-val GlassifySurface = Color(0x38282C38)
-val GlassifyBorder = Color.White.copy(alpha = 0.24f)
+val GlassifyBackground = Color(0xFF0C0E14)
+val GlassifyGlassFill = Color(0x1AFFFFFF)
+val GlassifySurface = Color(0x24303848)
+val GlassifyBorder = Color.White.copy(alpha = 0.16f)
 /** A page card in Glassify: white at 8% with a cool blue cast, over the blurred-cover ambient. */
 val GlassifyTint = Color(0x14DCE8FF)
 
@@ -227,4 +227,4 @@ fun tone(argb: Long): Color = Color(argb)
 fun headerTint(tint: Color, amount: Float): Color = lerp(tint, Color.Black, amount)
 
 /** Squared (phase 1 of its own screens): the accent Square starts from before a cover colours it, a muted lilac. */
-val SquaredAccent = Color(0xFF7C5CE6)
+val SquaredAccent = Color(0xFF8B7CFF)

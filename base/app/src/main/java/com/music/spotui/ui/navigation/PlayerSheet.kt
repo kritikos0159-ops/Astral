@@ -57,8 +57,8 @@ val LocalPlayerReveal = androidx.compose.runtime.staticCompositionLocalOf<() -> 
  * slide whose clock started on the frame that built the whole player (its first frames lost
  * to that work: the "jump" at the start).
  */
-private const val OPEN_MS = 140
-private const val CLOSE_MS = 110
+private const val OPEN_MS = 80
+private const val CLOSE_MS = 70
 /** The sheet's background is fully there by this share of the way. */
 private const val SHEET_FADE = 0.3f
 private val CloseEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
