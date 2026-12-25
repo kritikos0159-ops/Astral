@@ -592,6 +592,8 @@ class ContextViewModel(
 
     private fun playOnSpotify(p: ContextPageModel, song: SongsModel, sort: TrackOrder) {
         val gen = ++playGen
+        // The row the finger hit is on screen before the list is sorted or Spotify answers.
+        state.updateSongState(song.coverUri, song.title, song.singer, true, song.id, 0, song.album)
         state.updateQueue(p.tracks)
         // B26: keep the list's own name — the player header falls back to it when Spotify's
         // context label comes back blank (it then showed the album's name).
