@@ -1153,7 +1153,7 @@ private fun ContextContent(navController: NavController, vm: ContextViewModel, p
                     }
                 }
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val side = minOf(maxWidth * 0.66f, (window.heightDp * 0.4f).dp, 360.dp)
+                    val side = minOf(maxWidth * 0.5f, (window.heightDp * 0.28f).dp, 260.dp)
                     // The action row needs about 380 dp: beside the cover only where that is left,
                     // under both otherwise (a foldable, a portrait tablet).
                     val actionsBeside = maxWidth - side - 24.dp >= 380.dp

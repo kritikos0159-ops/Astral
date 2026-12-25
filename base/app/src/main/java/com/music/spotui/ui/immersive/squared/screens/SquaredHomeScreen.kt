@@ -38,6 +38,7 @@ import com.music.spotui.ui.immersive.squared.screens.*
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import com.music.spotui.ui.screens.ContextViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
@@ -229,6 +230,20 @@ fun SquaredHomeScreen(
                     .sortedByRecentlyOpened(playlistOrder)
             }
             val listState = rememberLazyListState()
+
+            // Pages the shelf shows are loaded quietly, so a tap opens on its songs
+            // instead of waiting a few seconds for the network.
+            LaunchedEffect(playlists) {
+                playlists.take(12).forEach { pl ->
+                    val id = pl.uri.substringAfterLast(':')
+                    val type = when {
+                        pl.uri.contains(":album:") -> "album"
+                        pl.uri.contains(":playlist:") -> "playlist"
+                        else -> return@forEach
+                    }
+                    if (id.isNotBlank()) ContextViewModel.prefetch(type, id)
+                }
+            }
 
             // How far the header has collapsed, 0 to 1.
             //
