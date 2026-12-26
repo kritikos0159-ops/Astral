@@ -862,6 +862,13 @@ private fun ContextContent(navController: NavController, vm: ContextViewModel, p
             if (first > 3 && findNow.isBlank()) extrasShown = false
         }
     }
+    // Open on the songs: the header is tall, and a fresh page sat on the cover until the
+    // user scrolled. Once the list has its rows, move just past the header.
+    LaunchedEffect(p.uri, p.tracks.size) {
+        if (p.tracks.isNotEmpty() && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+            listState.scrollToItem(1)
+        }
+    }
     Box(Modifier.fillMaxSize()) {
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = refreshing,
@@ -1153,7 +1160,7 @@ private fun ContextContent(navController: NavController, vm: ContextViewModel, p
                     }
                 }
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val side = minOf(maxWidth * 0.5f, (window.heightDp * 0.28f).dp, 260.dp)
+                    val side = minOf(maxWidth * 0.42f, (window.heightDp * 0.22f).dp, 200.dp)
                     // The action row needs about 380 dp: beside the cover only where that is left,
                     // under both otherwise (a foldable, a portrait tablet).
                     val actionsBeside = maxWidth - side - 24.dp >= 380.dp

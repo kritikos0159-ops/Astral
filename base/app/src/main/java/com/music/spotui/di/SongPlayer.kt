@@ -2573,6 +2573,7 @@ object SongPlayer {
                     return@transport
                 }
                 api.player.next()
+                api.player.seek(0)
             }
             return
         }
@@ -2665,6 +2666,7 @@ object SongPlayer {
         intendPlaying()
         transport(waitReady = !stateSeen, checkAfter = true, pullBack = false, done = { ok -> skipDone(shown, ok) }) {
             if (target == null) api.player.next() else api.player.skipTo(target)
+            api.player.seek(0)
         }
         if (target != null) {
             burstTarget = target
