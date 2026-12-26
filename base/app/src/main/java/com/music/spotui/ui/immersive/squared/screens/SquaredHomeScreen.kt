@@ -332,7 +332,8 @@ fun SquaredHomeScreen(
 
                 LazyColumn(
                     Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .weight(1f)
                         // Cheap fade under the header. An Offscreen DstIn mask
                         // of the whole list forces a full render target every
                         // frame and is what made scrolling hitch.

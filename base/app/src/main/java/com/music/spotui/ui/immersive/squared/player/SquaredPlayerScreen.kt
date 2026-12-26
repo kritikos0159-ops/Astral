@@ -1590,18 +1590,21 @@ fun PlayerScreen(
                                     Modifier.weight(1f),
                                     onOpenArtist = { uri, name ->
                                         onCollapse()
-                                        if (uri.startsWith("spotify:track:")) {
-                                            com.music.spotui.ui.components.ArtistChooser.goForTrack(
-                                                uri.substringAfterLast(':'), name,
-                                            ) { route -> onOpenUri(route, name) }
-                                        } else if (uri.startsWith("spotify:artist:")) {
-                                            onOpenUri(
-                                                com.music.spotui.ui.navigation.artistRoute(
-                                                    name, uri.substringAfterLast(':'),
-                                                ),
-                                                name,
-                                            )
-                                        } else onOpenUri(uri, name)
+                                        runCatching {
+                                            val safe = name.ifBlank { "artist" }
+                                            if (uri.startsWith("spotify:track:")) {
+                                                com.music.spotui.ui.components.ArtistChooser.goForTrack(
+                                                    uri.substringAfterLast(':'), safe,
+                                                ) { route -> onOpenUri(route, safe) }
+                                            } else if (uri.startsWith("spotify:artist:")) {
+                                                onOpenUri(
+                                                    com.music.spotui.ui.navigation.artistRoute(
+                                                        safe, uri.substringAfterLast(':'),
+                                                    ),
+                                                    safe,
+                                                )
+                                            } else if (uri.isNotBlank()) onOpenUri(uri, safe)
+                                        }
                                     },
                                     onOpenAlbum = onOpenAlbum,
                                 )
