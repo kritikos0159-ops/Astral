@@ -303,6 +303,7 @@ fun SquaredHomeScreen(
 
                 AnimatedContent(
                     targetState = filter,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                     transitionSpec = {
                         // Short and vertical: the sections do not move sideways
                         // when they are filtered, so neither should the change.
@@ -332,8 +333,7 @@ fun SquaredHomeScreen(
 
                 LazyColumn(
                     Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                        .fillMaxSize()
                         // Cheap fade under the header. An Offscreen DstIn mask
                         // of the whole list forces a full render target every
                         // frame and is what made scrolling hitch.
