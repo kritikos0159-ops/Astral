@@ -1,6 +1,6 @@
 package com.music.spotui.data.import
 
-import com.music.spotui.data.Response
+import com.music.spotui.data.api.Response
 import com.music.spotui.di.Graph
 import kotlinx.coroutines.flow.first
 
