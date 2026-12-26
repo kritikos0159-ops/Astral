@@ -278,7 +278,7 @@ fun SquaredHomeScreen(
                 }
             }
 
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().background(Color.White)) {
                 Header(
                     name = state.displayName,
                     avatarUrl = state.avatarUrl,
@@ -341,7 +341,7 @@ fun SquaredHomeScreen(
                             if (collapse > 0.01f) {
                                 drawRect(
                                     brush = Brush.verticalGradient(
-                                        0f to Color.Black.copy(alpha = collapse),
+                                        0f to Color.White.copy(alpha = collapse),
                                         (FADE_FRACTION * collapse * 4f).coerceAtMost(0.35f) to Color.Transparent,
                                     ),
                                 )

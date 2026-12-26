@@ -27,6 +27,7 @@ import com.music.spotui.data.local.ListenHistory
 import com.music.spotui.di.SongPlayer
 import com.music.spotui.ui.immersive.screens.ImmersiveProfileSheet
 import com.music.spotui.ui.immersive.squared.glass.LocalAppBackdrop
+import com.music.spotui.ui.immersive.squared.LocalInkOverride
 import com.music.spotui.ui.immersive.squared.model.CatalogTrack
 import com.music.spotui.ui.immersive.squared.model.SquaredFeedState
 import com.music.spotui.ui.immersive.squared.model.SquaredUiState
@@ -83,7 +84,9 @@ fun SquaredHomeHost(navController: NavController) {
         )
     }
 
-    SquaredHomeScreen(
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalInkOverride provides androidx.compose.ui.graphics.Color(0xFF15161A),
+    ) { SquaredHomeScreen(
         state = state,
         contentPadding = rememberSquaredContentPadding(),
         onRetry = homeViewModel::retry,
@@ -104,5 +107,5 @@ fun SquaredHomeHost(navController: NavController) {
         podcastShelves = podcasts,
         podcastsLoading = false,
         onPlayEpisode = { item, _ -> navController.openSquared(item.uri, item.name, item.subtitle.orEmpty()) },
-    )
+    ) }
 }
