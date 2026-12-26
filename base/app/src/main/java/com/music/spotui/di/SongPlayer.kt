@@ -1968,6 +1968,17 @@ object SongPlayer {
     private fun fallbackFailed(id: String, title: String) {
         val rest = fallbackRest?.takeIf { it.first == id }
         val songs = rest?.second?.filter { it.spotifyTrackId.isNotBlank() && it.spotifyTrackId != id }.orEmpty()
+        // A track the account cannot play: try another recording of the same song first.
+        val failed = rest?.second?.firstOrNull { it.spotifyTrackId == id }
+        if (failed != null) {
+            scope.launch {
+                val alt = runCatching { com.music.spotui.data.relink.Relink.alternative(failed) }.getOrNull()
+                if (alt != null) {
+                    app.myspoti.host.android.Logbook.log("relink: $title -> ${alt.title} (${alt.spotifyTrackId})")
+                    main.post { playSong(alt.url, askExtensions = false) }
+                }
+            }
+        }
         val next = songs.firstOrNull()
         fallbackFailures++
         if (next == null || fallbackFailures > MAX_FALLBACK_FAILURES) {
