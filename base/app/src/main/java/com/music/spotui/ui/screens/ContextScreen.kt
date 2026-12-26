@@ -862,12 +862,16 @@ private fun ContextContent(navController: NavController, vm: ContextViewModel, p
             if (first > 3 && findNow.isBlank()) extrasShown = false
         }
     }
-    // Open on the songs: the header is tall, and a fresh page sat on the cover until the
-    // user scrolled. Once the list has its rows, move just past the header.
+    // Open on the first song. The header and any folded extras sit above it, so a
+    // fixed index of 1 can land on an empty row; count what is actually above.
     LaunchedEffect(p.uri, p.tracks.size) {
-        if (p.tracks.isNotEmpty() && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
-            listState.scrollToItem(1)
-        }
+        if (p.tracks.isEmpty()) return@LaunchedEffect
+        if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) return@LaunchedEffect
+        val above = 1 +
+            (if (vm.collabLocked.value && !vm.editableContext.value) 1 else 0) +
+            (if (p.isBlend) 1 else 0) +
+            (if (findable && all.isNotEmpty()) 1 else 0)
+        listState.scrollToItem(above)
     }
     Box(Modifier.fillMaxSize()) {
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(

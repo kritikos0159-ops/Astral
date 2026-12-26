@@ -208,7 +208,7 @@ fun SquaredShell(
     val ambientFoot by rememberArtworkFootColor(ambientArt)
     val ambientAccent by rememberArtworkColor(ambientArt.takeIf { art?.bgColor == null })
     val playerTone = when {
-        art?.bgColor != null -> pageColorForHex(art.bgColor, lift = false)
+        art?.bgColor != null -> pageColorForHex(art.bgColor, lift = true)
         ambientFoot != null -> footToneFor(ambientFoot, lift = false)
         else -> pageColorFor(ambientAccent)
     }
